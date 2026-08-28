@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Procesos, Hilos y Concurrencia · Sistemas Operativos II</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== SIDEBAR ===================== -->
+  <aside class="sidebar" id="sidebar" aria-label="Navegación de la unidad">
+    <div class="sidebar-header">
+      <span class="unit-eyebrow">Sistemas Operativos II</span>
+      <h1 class="unit-title">Procesos, Hilos<br>y Concurrencia</h1>
+    </div>
+
+    <div class="progress-wrap" aria-hidden="true">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="progress-label" id="sectionCounter">1 / 23</span>
+    </div>
+
+    <nav class="nav-menu" id="navMenu">
+
+      <p class="nav-block-title">Procesos e hilos</p>
+      <button class="nav-item" data-target="1"><span class="nav-num">01</span>Concepto de proceso</button>
+      <button class="nav-item" data-target="2"><span class="nav-num">02</span>Estados de un proceso</button>
+      <button class="nav-item" data-target="3"><span class="nav-num">03</span>Información del proceso y PCB</button>
+      <button class="nav-item" data-target="4"><span class="nav-num">04</span>Cambio de contexto</button>
+      <button class="nav-item" data-target="5"><span class="nav-num">05</span>Hilos y el sistema operativo</button>
+      <button class="nav-item" data-target="6"><span class="nav-num">06</span>Proceso vs. hilo</button>
+      <button class="nav-item" data-target="7"><span class="nav-num">07</span>Patrones de trabajo con hilos</button>
+
+      <p class="nav-block-title">Concurrencia y sincronización</p>
+      <button class="nav-item" data-target="8"><span class="nav-num">08</span>Concurrencia vs. paralelismo</button>
+      <button class="nav-item" data-target="9"><span class="nav-num">09</span>Concurrencia, procesos e hilos</button>
+      <button class="nav-item" data-target="10"><span class="nav-num">10</span>Necesidad de sincronización</button>
+      <button class="nav-item" data-target="11"><span class="nav-num">11</span>Condiciones de carrera</button>
+      <button class="nav-item" data-target="12"><span class="nav-num">12</span>Sección crítica</button>
+      <button class="nav-item" data-target="13"><span class="nav-num">13</span>Mecanismos de sincronización</button>
+
+      <p class="nav-block-title">Problemas clásicos</p>
+      <button class="nav-item" data-target="14"><span class="nav-num">14</span>Productor-consumidor</button>
+      <button class="nav-item" data-target="15"><span class="nav-num">15</span>Bloqueo mutuo (deadlock)</button>
+      <button class="nav-item" data-target="16"><span class="nav-num">16</span>Inanición (starvation)</button>
+      <button class="nav-item" data-target="17"><span class="nav-num">17</span>Deadlock vs. starvation</button>
+      <button class="nav-item" data-target="18"><span class="nav-num">18</span>Lectores y escritores</button>
+
+      <p class="nav-block-title">Planificación</p>
+      <button class="nav-item" data-target="19"><span class="nav-num">19</span>Planificación de procesos</button>
+      <button class="nav-item" data-target="20"><span class="nav-num">20</span>Tipos generales de planificación</button>
+      <button class="nav-item" data-target="21"><span class="nav-num">21</span>Respuesta del sistema</button>
+
+      <p class="nav-block-title">Cierre</p>
+      <button class="nav-item" data-target="22"><span class="nav-num">22</span>Relaciones entre conceptos</button>
+      <button class="nav-item" data-target="23"><span class="nav-num">23</span>Bibliografía</button>
+    </nav>
+  </aside>
+
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir menú de contenidos" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+  <!-- ===================== CONTENIDO ===================== -->
+  <main class="content" id="content">
+    <div class="slides" id="slides">
+
+      <!-- 1 · CONCEPTO DE PROCESO -->
+      <section class="slide" id="slide-1" data-index="1">
+        <p class="eyebrow">Procesos e hilos · 01</p>
+        <h2 class="slide-title">Concepto de proceso</h2>
+        <div class="split split-60-40">
+          <div class="col-text">
+            <p>Un <strong>programa</strong> es información pasiva: código y datos almacenados en disco. Un <strong>proceso</strong> es la abstracción que el sistema operativo construye cuando ese programa se pone en <strong>ejecución</strong>: no es solo el código corriendo, sino el código junto con el estado dinámico que necesita para avanzar.</p>
+            <p>Ese estado incluye los <strong>recursos asignados</strong> (memoria, descriptores de archivo, manejadores de E/S) y el <strong>contexto de ejecución</strong>: valores de registros, contador de programa y pila en un instante determinado. Dos ejecuciones del mismo programa —por ejemplo, dos pestañas de un navegador— son procesos distintos, cada uno con su propio contexto y espacio de direcciones, aunque compartan el mismo código en disco.</p>
+            <p>Para el sistema operativo, un proceso es entonces la unidad que se planifica, se aísla y a la que se le asignan recursos; el programa es solo su plano.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 320 260" class="diagram" role="img" aria-label="De programa a proceso">
+              <rect x="20" y="20" width="120" height="60" rx="8" class="box box-neutral"/>
+              <text x="80" y="45" class="box-title" text-anchor="middle">Programa</text>
+              <text x="80" y="63" class="box-sub" text-anchor="middle">código en disco</text>
+
+              <path d="M140 50 H190" class="arrow"/>
+              <text x="165" y="42" class="edge-label" text-anchor="middle">se ejecuta</text>
+
+              <rect x="190" y="20" width="110" height="60" rx="8" class="box box-accent"/>
+              <text x="245" y="45" class="box-title box-title-light" text-anchor="middle">Proceso</text>
+              <text x="245" y="63" class="box-sub box-sub-light" text-anchor="middle">código + estado</text>
+
+              <path d="M245 80 V110" class="arrow"/>
+
+              <rect x="30" y="110" width="260" height="130" rx="10" class="box box-outline"/>
+              <text x="160" y="132" class="box-title" text-anchor="middle">Estado que el proceso agrega</text>
+
+              <text x="50" y="158" class="chip-text">▸ Contador de programa (PC)</text>
+              <text x="50" y="180" class="chip-text">▸ Registros de CPU y pila</text>
+              <text x="50" y="202" class="chip-text">▸ Espacio de memoria propio</text>
+              <text x="50" y="224" class="chip-text">▸ Recursos: archivos, sockets, E/S</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q1">
+          <p class="quiz-question">¿Por qué dos ejecuciones simultáneas del mismo programa son dos procesos distintos y no uno solo?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque cada ejecución tiene su propio contador de programa, sus propios registros, su propia pila y su propio espacio de memoria. El código fuente es el mismo, pero el <em>estado</em> que evoluciona en cada ejecución es independiente; el sistema operativo debe aislarlos para que no interfieran entre sí.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2 · ESTADOS DE UN PROCESO -->
+      <section class="slide" id="slide-2" data-index="2">
+        <p class="eyebrow">Procesos e hilos · 02</p>
+        <h2 class="slide-title">Estados de un proceso</h2>
+        <div class="split split-50-50">
+          <div class="col-text">
+            <p>El sistema operativo no ejecuta un proceso de forma continua: lo mueve entre <strong>estados</strong> según la disponibilidad de la CPU y de los recursos que necesita. Cada transición refleja una decisión del sistema o un evento externo, no una elección del proceso mismo.</p>
+            <p class="hint">Haz clic sobre cada estado del diagrama para ver por qué ocurre esa transición.</p>
+            <div class="state-detail" id="stateDetail">
+              <strong>Nuevo</strong>
+              <p>El proceso fue creado (por ejemplo, mediante <code>fork()</code> o al abrir una aplicación) pero el sistema operativo aún no terminó de reservarle recursos. Todavía no compite por la CPU.</p>
+            </div>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 340 300" class="diagram state-diagram" role="img" aria-label="Ciclo de vida de un proceso">
+              <path d="M75 55 L155 90" class="arrow"/>
+              <path d="M195 105 L195 145" class="arrow"/>
+              <path d="M170 190 L120 190" class="arrow-curve" marker-end="url(#arrow)"/>
+              <path d="M120 165 L165 175" class="arrow"/>
+              <path d="M195 215 L195 255" class="arrow"/>
+              <path d="M165 195 Q90 230 108 165" class="arrow-curve"/>
+
+              <circle cx="55" cy="45" r="34" class="node" data-state="new" tabindex="0" role="button" aria-label="Estado nuevo"/>
+              <text x="55" y="41" class="node-text" text-anchor="middle">Nuevo</text>
+              <text x="55" y="55" class="node-text-sub" text-anchor="middle">creado</text>
+
+              <circle cx="195" cy="130" r="38" class="node" data-state="ready" tabindex="0" role="button" aria-label="Estado listo"/>
+              <text x="195" y="126" class="node-text" text-anchor="middle">Listo</text>
+              <text x="195" y="141" class="node-text-sub" text-anchor="middle">espera CPU</text>
+
+              <circle cx="195" cy="240" r="38" class="node" data-state="running" tabindex="0" role="button" aria-label="Estado ejecutando"/>
+              <text x="195" y="236" class="node-text" text-anchor="middle">Ejecutando</text>
+              <text x="195" y="251" class="node-text-sub" text-anchor="middle">usa la CPU</text>
+
+              <circle cx="90" cy="200" r="38" class="node" data-state="blocked" tabindex="0" role="button" aria-label="Estado bloqueado"/>
+              <text x="90" y="196" class="node-text" text-anchor="middle">Bloqueado</text>
+              <text x="90" y="211" class="node-text-sub" text-anchor="middle">espera E/S</text>
+
+              <circle cx="290" cy="270" r="34" class="node node-end" tabindex="0" role="button" aria-label="Estado terminado" data-state="terminated"/>
+              <text x="290" y="266" class="node-text" text-anchor="middle">Terminado</text>
+              <text x="290" y="280" class="node-text-sub" text-anchor="middle">finalizó</text>
+              <path d="M228 250 L262 262" class="arrow"/>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q2">
+          <p class="quiz-question">¿Por qué un proceso en ejecución puede volver al estado Listo en lugar de pasar a Bloqueado?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque no siempre deja la CPU por falta de recursos: el planificador puede interrumpirlo (expropiación) cuando se agota su cuanto de tiempo o llega un proceso de mayor prioridad. En ese caso el proceso sigue listo para continuar, solo perdió temporalmente el acceso al procesador.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 · INFORMACIÓN DEL PROCESO / PCB -->
+      <section class="slide" id="slide-3" data-index="3">
+        <p class="eyebrow">Procesos e hilos · 03</p>
+        <h2 class="slide-title">Información asociada a un proceso y el PCB</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>Cuando el sistema operativo suspende un proceso, debe poder reanudarlo exactamente donde quedó. Para lograrlo necesita conservar, en todo momento, la información que describe su estado completo: identidad, situación actual, progreso de ejecución y recursos en uso.</p>
+            <p>Toda esta información se agrupa en una estructura llamada <strong>PCB (Process Control Block)</strong>, el "expediente" que el sistema operativo mantiene por cada proceso. No es una curiosidad de implementación: sin el PCB sería imposible planificar, pausar o retomar procesos de forma confiable.</p>
+            <p class="hint">Selecciona un campo del PCB para ver su función.</p>
+          </div>
+          <div class="col-visual">
+            <div class="pcb-card">
+              <p class="pcb-title">PCB — Process Control Block</p>
+              <ul class="pcb-fields" id="pcbFields">
+                <li data-field="pid">Identificador de proceso (PID)</li>
+                <li data-field="state">Estado actual</li>
+                <li data-field="pc">Contador de programa</li>
+                <li data-field="regs">Registros de CPU</li>
+                <li data-field="sched">Información de planificación</li>
+                <li data-field="mem">Información de memoria</li>
+                <li data-field="io">Información de E/S y archivos abiertos</li>
+              </ul>
+              <div class="pcb-detail" id="pcbDetail">Selecciona un campo para ver su descripción.</div>
+            </div>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q3">
+          <p class="quiz-question">¿Qué problema tendría el sistema operativo si no existiera el PCB?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>No podría distinguir un proceso de otro ni recordar en qué punto exacto quedó cada uno al ser interrumpido. Sería imposible implementar la multiprogramación: cada cambio de proceso perdería el progreso anterior en lugar de suspenderlo y retomarlo.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 · CAMBIO DE CONTEXTO -->
+      <section class="slide" id="slide-4" data-index="4">
+        <p class="eyebrow">Procesos e hilos · 04</p>
+        <h2 class="slide-title">Cambio de contexto</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>Un <strong>cambio de contexto (context switch)</strong> ocurre cuando el sistema operativo retira la CPU de un proceso para asignarla a otro. Para que esto sea posible sin perder trabajo, el núcleo guarda el contenido de los registros y el contador de programa del proceso saliente en su PCB, y luego restaura los valores guardados en el PCB del proceso entrante.</p>
+            <p>Este mecanismo es lo que permite la <strong>multiprogramación</strong>: varios procesos parecen avanzar "al mismo tiempo" aunque haya menos núcleos que procesos. Su aplicación también sostiene la ejecución concurrente de hilos, ya que un cambio entre hilos exige guardar y restaurar un contexto similar, aunque más liviano al compartir memoria.</p>
+            <p>El cambio de contexto no es gratuito: cada uno consume ciclos de CPU que no realizan trabajo útil del usuario, además de invalidar cachés y predictores. Por eso su frecuencia es un factor de diseño del planificador.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 340 220" class="diagram" role="img" aria-label="Cambio de contexto entre dos procesos">
+              <rect x="10" y="30" width="140" height="46" rx="6" class="box box-accent"/>
+              <text x="80" y="50" class="box-title box-title-light" text-anchor="middle">Proceso A ejecuta</text>
+              <text x="80" y="66" class="box-sub box-sub-light" text-anchor="middle">usa la CPU</text>
+
+              <rect x="10" y="90" width="320" height="46" rx="6" class="box box-neutral"/>
+              <text x="170" y="110" class="box-title" text-anchor="middle">Sistema operativo</text>
+              <text x="170" y="126" class="box-sub" text-anchor="middle">guarda contexto de A · restaura contexto de B</text>
+
+              <rect x="190" y="150" width="140" height="46" rx="6" class="box box-accent"/>
+              <text x="260" y="170" class="box-title box-title-light" text-anchor="middle">Proceso B ejecuta</text>
+              <text x="260" y="186" class="box-sub box-sub-light" text-anchor="middle">usa la CPU</text>
+
+              <path d="M80 76 V90" class="arrow"/>
+              <path d="M170 136 Q170 150 260 150" class="arrow"/>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q4">
+          <p class="quiz-question">¿Qué relación existe entre el costo del cambio de contexto y la frecuencia con la que el planificador interrumpe procesos?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Interrumpir procesos con mucha frecuencia mejora la capacidad de respuesta, pero multiplica el número de cambios de contexto y, con ello, el tiempo que la CPU pasa haciendo trabajo administrativo en lugar de avanzar procesos. El diseño del planificador debe equilibrar ambos efectos.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5 · HILOS Y EL SISTEMA OPERATIVO -->
+      <section class="slide" id="slide-5" data-index="5">
+        <p class="eyebrow">Procesos e hilos · 05</p>
+        <h2 class="slide-title">Los hilos y el sistema operativo</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>Un <strong>hilo</strong> es una unidad de ejecución dentro de un proceso. Mientras que el proceso aporta el espacio de direcciones y los recursos del sistema, cada hilo aporta su propio contador de programa, su propia pila y su propio conjunto de registros, lo que le permite avanzar de forma independiente.</p>
+            <p>Los hilos de un mismo proceso <strong>comparten memoria, archivos abiertos y otros recursos</strong>, por lo que comunicarse entre ellos es más directo que entre procesos distintos —basta con leer y escribir variables comunes—. Esa misma cercanía es también la fuente de los riesgos de concurrencia que se estudiarán más adelante.</p>
+            <p>Un navegador que renderiza una página mientras descarga imágenes en paralelo, o un editor de código que analiza sintaxis mientras el usuario sigue escribiendo, son ejemplos de procesos que utilizan múltiples hilos para avanzar en varios frentes a la vez.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 320 260" class="diagram" role="img" aria-label="Proceso con múltiples hilos">
+              <rect x="20" y="20" width="280" height="220" rx="10" class="box box-outline"/>
+              <text x="160" y="46" class="box-title" text-anchor="middle">PROCESO</text>
+              <text x="160" y="64" class="box-sub" text-anchor="middle">memoria · archivos · recursos (compartidos)</text>
+
+              <line x1="160" y1="74" x2="160" y2="92" class="arrow"/>
+              <line x1="60" y1="92" x2="260" y2="92" class="thread-bus"/>
+              <line x1="60" y1="92" x2="60" y2="112" class="arrow"/>
+              <line x1="160" y1="92" x2="160" y2="112" class="arrow"/>
+              <line x1="260" y1="92" x2="260" y2="112" class="arrow"/>
+
+              <rect x="30" y="112" width="60" height="110" rx="8" class="box box-accent-2"/>
+              <text x="60" y="135" class="box-title box-title-light" text-anchor="middle">Hilo 1</text>
+              <text x="60" y="160" class="box-sub box-sub-light thread-detail" text-anchor="middle">PC</text>
+              <text x="60" y="176" class="box-sub box-sub-light thread-detail" text-anchor="middle">Pila</text>
+              <text x="60" y="192" class="box-sub box-sub-light thread-detail" text-anchor="middle">Registros</text>
+
+              <rect x="130" y="112" width="60" height="110" rx="8" class="box box-accent-2"/>
+              <text x="160" y="135" class="box-title box-title-light" text-anchor="middle">Hilo 2</text>
+              <text x="160" y="160" class="box-sub box-sub-light thread-detail" text-anchor="middle">PC</text>
+              <text x="160" y="176" class="box-sub box-sub-light thread-detail" text-anchor="middle">Pila</text>
+              <text x="160" y="192" class="box-sub box-sub-light thread-detail" text-anchor="middle">Registros</text>
+
+              <rect x="230" y="112" width="60" height="110" rx="8" class="box box-accent-2"/>
+              <text x="260" y="135" class="box-title box-title-light" text-anchor="middle">Hilo 3</text>
+              <text x="260" y="160" class="box-sub box-sub-light thread-detail" text-anchor="middle">PC</text>
+              <text x="260" y="176" class="box-sub box-sub-light thread-detail" text-anchor="middle">Pila</text>
+              <text x="260" y="192" class="box-sub box-sub-light thread-detail" text-anchor="middle">Registros</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q5">
+          <p class="quiz-question">¿Qué gana un proceso al usar varios hilos que no podría lograr con instrucciones puramente secuenciales?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Puede seguir respondiendo a un evento mientras otro trabajo continúa en segundo plano: por ejemplo, mantener la interfaz activa mientras se procesa un archivo pesado. Sin hilos, el proceso tendría que terminar una tarea antes de comenzar la siguiente.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · PROCESO VS HILO -->
+      <section class="slide" id="slide-6" data-index="6">
+        <p class="eyebrow">Procesos e hilos · 06</p>
+        <h2 class="slide-title">Proceso vs. hilo</h2>
+        <p class="lead-text">La diferencia no se reduce a "pesado" o "liviano": cada aspecto tiene consecuencias distintas para el aislamiento, la comunicación y el costo operativo del sistema.</p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead><tr><th>Aspecto</th><th>Proceso</th><th>Hilo</th></tr></thead>
+            <tbody>
+              <tr><td>Espacio de memoria</td><td>Propio y aislado</td><td>Compartido con los demás hilos del proceso</td></tr>
+              <tr><td>Aislamiento ante fallos</td><td>Un fallo no afecta a otros procesos</td><td>Un fallo puede corromper el proceso completo</td></tr>
+              <tr><td>Recursos del sistema</td><td>Cada uno mantiene su propia copia</td><td>Comparten los recursos del proceso dueño</td></tr>
+              <tr><td>Comunicación</td><td>Requiere mecanismos de IPC (tuberías, sockets, memoria compartida explícita)</td><td>Directa, mediante variables comunes en memoria</td></tr>
+              <tr><td>Creación</td><td>Más costosa: exige nuevo espacio de direcciones</td><td>Más económica: reutiliza el espacio del proceso</td></tr>
+              <tr><td>Cambio de contexto</td><td>Más costoso: cambia también el mapa de memoria</td><td>Más económico entre hilos del mismo proceso</td></tr>
+              <tr><td>Interacción entre pares</td><td>Independiente por defecto, requiere coordinación explícita</td><td>Inherentemente entrelazada al compartir estado</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="quiz" data-quiz="q6">
+          <p class="quiz-question">Si el aislamiento del proceso protege a un programa de errores en otro, ¿por qué muchas aplicaciones prefieren usar hilos en lugar de varios procesos?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque comparten memoria de forma directa, lo que hace la comunicación entre tareas mucho más rápida y sencilla, y porque crearlos y cambiar entre ellos cuesta menos que hacerlo con procesos completos. El costo es que se sacrifica el aislamiento: un error en un hilo puede afectar a todo el proceso.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · PATRONES DE TRABAJO CON HILOS -->
+      <section class="slide" id="slide-7" data-index="7">
+        <p class="eyebrow">Procesos e hilos · 07</p>
+        <h2 class="slide-title">Patrones de trabajo con hilos</h2>
+        <p class="lead-text">Organizar hilos de forma arbitraria genera desorden y desperdicio de recursos. Por eso existen patrones recurrentes que estructuran cómo se crean, reutilizan y coordinan.</p>
+        <div class="pattern-grid">
+          <div class="pattern-card">
+            <p class="pattern-name">Worker threads</p>
+            <p>Hilos dedicados a ejecutar una tarea de larga duración fuera del hilo principal, para no bloquear la interacción con el usuario. Ejemplo: un editor de código que analiza sintaxis en un hilo mientras el hilo principal sigue respondiendo al teclado.</p>
+          </div>
+          <div class="pattern-card">
+            <p class="pattern-name">Thread pool (grupo de hilos)</p>
+            <p>Un conjunto fijo de hilos ya creados espera tareas en una cola, evitando el costo de crear y destruir hilos por cada solicitud. Es el patrón típico de un servidor web que atiende muchas peticiones concurrentes.</p>
+          </div>
+          <div class="pattern-card">
+            <p class="pattern-name">Productor-consumidor</p>
+            <p>Unos hilos generan datos y otros los procesan, comunicándose a través de un buffer intermedio. Se estudiará en detalle más adelante como problema clásico de sincronización.</p>
+          </div>
+          <div class="pattern-card">
+            <p class="pattern-name">Pipeline (tubería de etapas)</p>
+            <p>Cada hilo se especializa en una etapa del procesamiento y entrega su resultado al siguiente, como una línea de montaje. Es común en la conversión de video, donde un hilo decodifica, otro filtra y otro codifica la salida.</p>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q7">
+          <p class="quiz-question">¿Qué problema evita concretamente un thread pool frente a crear un hilo nuevo por cada solicitud entrante?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Evita el costo repetido de crear y destruir hilos, que implica reservar pila, registrar el hilo en el sistema operativo y luego liberarlo. Con picos de tráfico, crear un hilo por solicitud puede agotar memoria y CPU en pura administración en lugar de trabajo útil.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 · CONCURRENCIA VS PARALELISMO -->
+      <section class="slide" id="slide-8" data-index="8">
+        <p class="eyebrow">Concurrencia y sincronización · 08</p>
+        <h2 class="slide-title">Concepto de concurrencia</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p><strong>Concurrencia</strong> es la propiedad de un sistema en el que varias tareas progresan durante un mismo intervalo de tiempo, sin que esto implique que se ejecuten en el mismo instante físico. <strong>Paralelismo</strong>, en cambio, exige que dos tareas se ejecuten simultáneamente en distintos núcleos de procesamiento.</p>
+            <p>Un sistema con un único núcleo puede ser concurrente: el planificador intercala rápidamente la ejecución de varias tareas, dando la ilusión de simultaneidad. Ese mismo sistema no puede ser paralelo, porque en cualquier instante exacto solo una instrucción se ejecuta físicamente.</p>
+          </div>
+          <div class="col-visual">
+            <div class="timeline-card">
+              <p class="timeline-title">Un solo núcleo, dos tareas</p>
+              <div class="timeline">
+                <div class="timeline-seg seg-a">A</div>
+                <div class="timeline-seg seg-b">B</div>
+                <div class="timeline-seg seg-a">A</div>
+                <div class="timeline-seg seg-b">B</div>
+                <div class="timeline-seg seg-a">A</div>
+              </div>
+              <p class="timeline-caption">Concurrencia: A y B se intercalan en el mismo núcleo</p>
+            </div>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q8">
+          <p class="quiz-question">Si un computador tiene un único núcleo, ¿puede ejecutar tareas concurrentemente? Explica tu respuesta.</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Sí. La concurrencia depende de que el planificador intercale la ejecución de varias tareas en el tiempo, no de que existan varios núcleos. Con un solo núcleo el sistema alterna rápidamente entre tareas, logrando que todas avancen aunque nunca se ejecuten dos instrucciones en el mismo instante físico.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 · CONCURRENCIA, PROCESOS E HILOS -->
+      <section class="slide" id="slide-9" data-index="9">
+        <p class="eyebrow">Concurrencia y sincronización · 09</p>
+        <h2 class="slide-title">Concurrencia y procesos/hilos</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>La concurrencia aparece tanto entre procesos como entre hilos, pero con implicaciones distintas. Varios procesos concurrentes suelen competir por recursos del sistema (CPU, disco, red) sin compartir memoria directamente, por lo que sus interacciones pasan por mecanismos explícitos del sistema operativo.</p>
+            <p>Los hilos de un mismo proceso, al compartir memoria, son concurrentes de una forma más íntima: pueden leer y escribir las mismas variables sin pedir permiso al sistema operativo. Esto es justamente lo que hace útil a los hilos —comunicación directa— y también lo que introduce riesgos que no existen en una ejecución puramente secuencial.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 320 200" class="diagram" role="img" aria-label="Ejecución secuencial vs concurrente">
+              <text x="160" y="20" class="box-title" text-anchor="middle">Secuencial</text>
+              <rect x="20" y="35" width="120" height="30" rx="4" class="box box-neutral"/>
+              <text x="80" y="55" class="box-sub" text-anchor="middle">Tarea 1</text>
+              <rect x="180" y="35" width="120" height="30" rx="4" class="box box-neutral"/>
+              <text x="240" y="55" class="box-sub" text-anchor="middle">Tarea 2</text>
+              <path d="M140 50 H180" class="arrow"/>
+              <text x="160" y="80" class="edge-label" text-anchor="middle">sin superposición</text>
+
+              <text x="160" y="120" class="box-title" text-anchor="middle">Concurrente (recursos compartidos)</text>
+              <rect x="20" y="135" width="130" height="30" rx="4" class="box box-accent"/>
+              <text x="85" y="155" class="box-sub box-sub-light" text-anchor="middle">Hilo A accede a X</text>
+              <rect x="170" y="135" width="130" height="30" rx="4" class="box box-accent"/>
+              <text x="235" y="155" class="box-sub box-sub-light" text-anchor="middle">Hilo B accede a X</text>
+              <text x="160" y="180" class="edge-label" text-anchor="middle">ambos pueden entrelazarse sobre el mismo dato X</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q9">
+          <p class="quiz-question">¿Por qué la concurrencia introduce problemas que no existen en una ejecución completamente secuencial?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque en una ejecución secuencial cada operación termina antes de que comience la siguiente, así que el orden de los efectos está garantizado. En concurrencia, varias tareas pueden entrelazar sus operaciones sobre un mismo recurso, y el resultado final puede depender de un orden de intercalado que el programador no controla directamente.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 · NECESIDAD DE SINCRONIZACIÓN -->
+      <section class="slide" id="slide-10" data-index="10">
+        <p class="eyebrow">Concurrencia y sincronización · 10</p>
+        <h2 class="slide-title">Necesidad de sincronización</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>Cuando varios hilos o procesos acceden a un <strong>recurso compartido</strong> —una variable, un archivo, una estructura de datos— sin ninguna coordinación, el orden en que se intercalan sus operaciones puede alterar el resultado esperado. A ese fragmento de código que manipula el recurso compartido se le llama <strong>sección crítica</strong>.</p>
+            <p>La <strong>exclusión mutua</strong> es la garantía de que, en un momento dado, solo un hilo puede estar ejecutando su sección crítica sobre un recurso determinado. Sin ella, dos accesos simultáneos pueden producir una <strong>condición de carrera</strong>: un resultado incorrecto que depende del orden exacto de ejecución, y que además puede no reproducirse siempre igual.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 300 190" class="diagram" role="img" aria-label="Necesidad de exclusión mutua">
+              <rect x="110" y="70" width="80" height="50" rx="8" class="box box-neutral"/>
+              <text x="150" y="99" class="box-sub" text-anchor="middle">Recurso</text>
+              <text x="150" y="113" class="box-sub" text-anchor="middle">compartido</text>
+
+              <path d="M40 40 L110 80" class="arrow"/>
+              <path d="M40 150 L110 110" class="arrow"/>
+              <rect x="10" y="20" width="70" height="34" rx="6" class="box box-accent-2"/>
+              <text x="45" y="41" class="box-sub box-sub-light" text-anchor="middle">Hilo A</text>
+              <rect x="10" y="136" width="70" height="34" rx="6" class="box box-accent-2"/>
+              <text x="45" y="157" class="box-sub box-sub-light" text-anchor="middle">Hilo B</text>
+
+              <text x="150" y="150" class="edge-label" text-anchor="middle">acceso simultáneo sin control ⇒ riesgo</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q10">
+          <p class="quiz-question">¿Por qué el sistema operativo no puede resolver este problema solamente planificando los hilos en algún orden fijo?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque el planificador puede interrumpir un hilo en cualquier instrucción, incluso en medio de una operación que parece atómica en el código fuente. Fijar un orden de planificación no garantiza que una secuencia de lectura-modificación-escritura se complete sin interrupciones; para eso se necesitan mecanismos explícitos de sincronización.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 · CONDICIONES DE CARRERA -->
+      <section class="slide" id="slide-11" data-index="11">
+        <p class="eyebrow">Concurrencia y sincronización · 11</p>
+        <h2 class="slide-title">Condiciones de carrera</h2>
+        <div class="split split-50-50">
+          <div class="col-text">
+            <p>Una <strong>race condition</strong> ocurre cuando el resultado de una operación depende del orden impredecible en que se entrelazan las instrucciones de dos o más hilos sobre un mismo dato. El caso clásico es un incremento que en apariencia es una sola instrucción, pero que en realidad se ejecuta en tres pasos: leer, incrementar y escribir.</p>
+            <p>Si dos hilos ejecutan esos tres pasos entrelazados, uno puede leer el valor <em>antes</em> de que el otro escriba su resultado, y esa escritura pierde uno de los dos incrementos.</p>
+          </div>
+          <div class="col-visual">
+            <div class="race-sim">
+              <p class="race-title">Variable compartida <code>contador = 0</code></p>
+              <div class="race-vars">
+                <div class="race-var-box"><span>contador</span><strong id="raceCounter">0</strong></div>
+              </div>
+              <div class="race-log" id="raceLog" aria-live="polite"></div>
+              <button class="sim-btn" id="raceSimBtn">Simular ejecución entrelazada</button>
+            </div>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q11">
+          <p class="quiz-question">Dos hilos incrementan una misma variable. ¿Por qué el resultado podría ser diferente al esperado si ambos acceden al recurso simultáneamente?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque "incrementar" no es una sola operación indivisible: implica leer el valor actual, sumarle uno y volver a escribirlo. Si ambos hilos leen el mismo valor antes de que cualquiera escriba su resultado, la segunda escritura sobrescribe a la primera y uno de los dos incrementos se pierde, dejando el contador por debajo del valor esperado.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12 · SECCIÓN CRÍTICA -->
+      <section class="slide" id="slide-12" data-index="12">
+        <p class="eyebrow">Concurrencia y sincronización · 12</p>
+        <h2 class="slide-title">Sección crítica</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>La <strong>sección crítica</strong> es el fragmento de código donde un hilo o proceso accede a un recurso compartido de forma que podría generar una condición de carrera si otro accede simultáneamente. Toda solución de sincronización se estructura alrededor de tres partes:</p>
+            <p><strong>Entrada</strong>: el hilo solicita permiso para ingresar a la sección crítica y, si otro ya está dentro, espera. <strong>Ejecución</strong>: el hilo manipula el recurso compartido con la garantía de que ningún otro hilo lo está tocando al mismo tiempo. <strong>Salida</strong>: el hilo libera el acceso, permitiendo que otro pueda entrar.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 300 170" class="diagram" role="img" aria-label="Estructura de la sección crítica">
+              <rect x="10" y="60" width="80" height="50" rx="8" class="box box-neutral"/>
+              <text x="50" y="90" class="box-sub" text-anchor="middle">Entrada</text>
+
+              <rect x="110" y="50" width="90" height="70" rx="8" class="box box-accent"/>
+              <text x="155" y="80" class="box-title box-title-light" text-anchor="middle">Sección</text>
+              <text x="155" y="97" class="box-title box-title-light" text-anchor="middle">crítica</text>
+
+              <rect x="220" y="60" width="70" height="50" rx="8" class="box box-neutral"/>
+              <text x="255" y="90" class="box-sub" text-anchor="middle">Salida</text>
+
+              <path d="M90 85 H110" class="arrow"/>
+              <path d="M200 85 H220" class="arrow"/>
+              <text x="150" y="30" class="edge-label" text-anchor="middle">solo un hilo a la vez dentro</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q12">
+          <p class="quiz-question">¿Qué problema causaría una sección crítica sin una fase de "entrada" que verifique disponibilidad?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Cualquier hilo podría entrar directamente sin comprobar si otro ya está manipulando el recurso, eliminando la garantía de exclusión mutua. La fase de entrada es precisamente la que obliga a esperar cuando el recurso ya está en uso, evitando accesos simultáneos.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13 · MECANISMOS DE SINCRONIZACIÓN -->
+      <section class="slide" id="slide-13" data-index="13">
+        <p class="eyebrow">Concurrencia y sincronización · 13</p>
+        <h2 class="slide-title">Mecanismos de sincronización</h2>
+        <p class="lead-text">Distintos mecanismos resuelven la exclusión mutua y la coordinación entre hilos con distintos grados de flexibilidad.</p>
+        <div class="mech-grid">
+          <div class="mech-card">
+            <p class="mech-name">Mutex / Lock</p>
+            <p><strong>Problema que aborda:</strong> exclusión mutua simple sobre una sección crítica.</p>
+            <p><strong>Idea general:</strong> un candado con dos estados —libre u ocupado— que un hilo adquiere antes de entrar y libera al salir; cualquier otro hilo que intente adquirirlo mientras está ocupado queda en espera.</p>
+            <p><strong>Cuándo usarlo:</strong> cuando basta con garantizar que un solo hilo manipule el recurso a la vez.</p>
+          </div>
+          <div class="mech-card">
+            <p class="mech-name">Semáforo</p>
+            <p><strong>Problema que aborda:</strong> controlar el acceso a un recurso con capacidad limitada, no solo exclusión de "uno a la vez".</p>
+            <p><strong>Idea general:</strong> un contador que se decrementa al tomar el recurso y se incrementa al liberarlo; si el contador llega a cero, los hilos que lo soliciten esperan.</p>
+            <p><strong>Cuándo usarlo:</strong> cuando varios hilos pueden compartir un número limitado de instancias de un recurso, como un conjunto de conexiones a una base de datos.</p>
+          </div>
+          <div class="mech-card">
+            <p class="mech-name">Variables de condición</p>
+            <p><strong>Problema que aborda:</strong> hacer que un hilo espere a que se cumpla una condición específica, sin consumir CPU revisándola en un bucle.</p>
+            <p><strong>Idea general:</strong> trabajan junto a un lock; un hilo se suspende hasta que otro señale que la condición cambió, momento en el que se despierta y vuelve a verificar.</p>
+            <p><strong>Cuándo usarlo:</strong> cuando la espera depende de un evento futuro, como "el buffer dejó de estar vacío".</p>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q13">
+          <p class="quiz-question">¿Por qué un mutex por sí solo no basta para resolver el problema productor-consumidor?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque el mutex solo garantiza que un hilo a la vez acceda al buffer, pero no resuelve qué hacer cuando el buffer está lleno o vacío: un productor o consumidor necesita <em>esperar</em> a que cambien esas condiciones, no solo turnarse el acceso. Para eso se combinan mutex con semáforos o variables de condición.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 14 · PRODUCTOR-CONSUMIDOR -->
+      <section class="slide" id="slide-14" data-index="14">
+        <p class="eyebrow">Problemas clásicos · 14</p>
+        <h2 class="slide-title">Problema productor-consumidor</h2>
+        <div class="split split-50-50">
+          <div class="col-text">
+            <p>Un <strong>productor</strong> genera datos y los coloca en un <strong>buffer compartido</strong> de capacidad limitada; un <strong>consumidor</strong> los retira de ese mismo buffer para procesarlos. Ambos acceden concurrentemente a la misma estructura, por lo que necesitan coordinación para no pisarse.</p>
+            <p>Si el buffer está <strong>lleno</strong>, el productor debe esperar antes de insertar más datos. Si está <strong>vacío</strong>, el consumidor debe esperar antes de retirar. Sin esa coordinación se perderían datos o se leerían posiciones inválidas. Este patrón aparece, por ejemplo, en la reproducción de video: un hilo decodifica cuadros y los deposita en un buffer que otro hilo consume para mostrarlos en pantalla.</p>
+          </div>
+          <div class="col-visual">
+            <div class="pc-sim">
+              <div class="pc-row">
+                <div class="pc-actor">Productor</div>
+                <div class="pc-arrow">→</div>
+                <div class="pc-buffer" id="pcBuffer" aria-label="Buffer compartido"></div>
+                <div class="pc-arrow">→</div>
+                <div class="pc-actor">Consumidor</div>
+              </div>
+              <p class="pc-status" id="pcStatus">Buffer: 0 / 5</p>
+              <div class="pc-controls">
+                <button class="sim-btn" id="pcProduceBtn">Producir</button>
+                <button class="sim-btn" id="pcConsumeBtn">Consumir</button>
+              </div>
+              <p class="pc-message" id="pcMessage" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="quiz-pair">
+          <div class="quiz" data-quiz="q14a">
+            <p class="quiz-question">¿Qué debería suceder si el productor intenta agregar información cuando el buffer está lleno?</p>
+            <button class="reveal-btn">Mostrar respuesta</button>
+            <div class="reveal-content"><p>Debe bloquearse y esperar hasta que el consumidor libere espacio retirando al menos un elemento; insertar de todas formas sobrescribiría datos aún no consumidos.</p></div>
+          </div>
+          <div class="quiz" data-quiz="q14b">
+            <p class="quiz-question">¿Qué debería suceder si el consumidor intenta retirar información cuando el buffer está vacío?</p>
+            <button class="reveal-btn">Mostrar respuesta</button>
+            <div class="reveal-content"><p>Debe bloquearse hasta que el productor deposite al menos un nuevo elemento; retirar de un buffer vacío devolvería datos inválidos o inexistentes.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15 · DEADLOCK -->
+      <section class="slide" id="slide-15" data-index="15">
+        <p class="eyebrow">Problemas clásicos · 15</p>
+        <h2 class="slide-title">Bloqueo mutuo — Deadlock</h2>
+        <div class="split split-50-50">
+          <div class="col-text">
+            <p>Un <strong>deadlock</strong> no es simplemente "dos procesos bloqueados": es una situación en la que dos o más procesos <strong>se esperan mutuamente</strong>, cada uno reteniendo un recurso que el otro necesita para continuar, sin que ninguno pueda ceder. Ninguna acción externa dentro del sistema normal resuelve la espera por sí sola.</p>
+            <p>Para que un deadlock pueda producirse deben cumplirse simultáneamente cuatro condiciones: <strong>exclusión mutua</strong> (el recurso no puede compartirse), <strong>retención y espera</strong> (un proceso conserva recursos mientras espera otros), <strong>no expropiación</strong> (un recurso no puede quitársele a la fuerza a quien lo tiene) y <strong>espera circular</strong> (existe una cadena cerrada de procesos esperándose entre sí).</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 300 220" class="diagram" role="img" aria-label="Espera circular en un deadlock">
+              <rect x="20" y="20" width="90" height="46" rx="8" class="box box-accent-2"/>
+              <text x="65" y="48" class="box-sub box-sub-light" text-anchor="middle">Proceso A</text>
+
+              <rect x="190" y="20" width="90" height="46" rx="8" class="box box-accent-2"/>
+              <text x="235" y="48" class="box-sub box-sub-light" text-anchor="middle">Proceso B</text>
+
+              <rect x="20" y="150" width="90" height="46" rx="8" class="box box-neutral"/>
+              <text x="65" y="178" class="box-sub" text-anchor="middle">Recurso 1</text>
+
+              <rect x="190" y="150" width="90" height="46" rx="8" class="box box-neutral"/>
+              <text x="235" y="178" class="box-sub" text-anchor="middle">Recurso 2</text>
+
+              <path d="M65 66 V150" class="arrow arrow-danger"/>
+              <text x="30" y="110" class="edge-label" text-anchor="middle">posee</text>
+
+              <path d="M235 66 V150" class="arrow arrow-danger"/>
+              <text x="270" y="110" class="edge-label" text-anchor="middle">posee</text>
+
+              <path d="M110 173 H190" class="arrow arrow-wait"/>
+              <text x="150" y="165" class="edge-label" text-anchor="middle">A espera R2</text>
+
+              <path d="M190 43 H110" class="arrow arrow-wait"/>
+              <text x="150" y="35" class="edge-label" text-anchor="middle">B espera R1</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q15">
+          <p class="quiz-question">En el diagrama, ¿por qué ninguno de los dos procesos puede continuar?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque A necesita el Recurso 2, que está retenido por B, y B necesita el Recurso 1, que está retenido por A. Ninguno libera lo que ya posee mientras espera, así que la espera es circular y permanente: ambos permanecen bloqueados indefinidamente.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 16 · STARVATION -->
+      <section class="slide" id="slide-16" data-index="16">
+        <p class="eyebrow">Problemas clásicos · 16</p>
+        <h2 class="slide-title">Inanición — Starvation</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>La <strong>inanición</strong> ocurre cuando un proceso queda esperando el acceso a un recurso durante un tiempo indefinido, mientras otros procesos sí logran obtenerlo una y otra vez. A diferencia del deadlock, el sistema en su conjunto sigue avanzando: no hay una espera circular que detenga a todos, solo un proceso particular que nunca es atendido.</p>
+            <p>La inanición suele surgir de políticas de asignación de recursos o de planificación que favorecen sistemáticamente a ciertos procesos —por ejemplo, dar siempre prioridad a las tareas de mayor prioridad— sin ningún mecanismo que garantice equidad a largo plazo para las demás.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 300 180" class="diagram" role="img" aria-label="Inanición de un proceso">
+              <rect x="20" y="20" width="120" height="30" rx="6" class="box box-accent"/>
+              <text x="80" y="40" class="box-sub box-sub-light" text-anchor="middle">Proceso alta prioridad</text>
+              <rect x="20" y="60" width="120" height="30" rx="6" class="box box-accent"/>
+              <text x="80" y="80" class="box-sub box-sub-light" text-anchor="middle">Proceso alta prioridad</text>
+              <rect x="20" y="100" width="120" height="30" rx="6" class="box box-accent"/>
+              <text x="80" y="120" class="box-sub box-sub-light" text-anchor="middle">Proceso alta prioridad</text>
+
+              <path d="M150 40 H190" class="arrow"/>
+              <path d="M150 75 H190" class="arrow"/>
+              <path d="M150 115 H190" class="arrow"/>
+              <rect x="190" y="60" width="90" height="40" rx="8" class="box box-neutral"/>
+              <text x="235" y="85" class="box-sub" text-anchor="middle">CPU</text>
+
+              <rect x="20" y="145" width="120" height="30" rx="6" class="box box-outline"/>
+              <text x="80" y="165" class="box-sub" text-anchor="middle">Proceso P — nunca accede</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q16">
+          <p class="quiz-question">¿Puede existir inanición aunque los demás procesos del sistema continúen funcionando normalmente? Explica.</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Sí. La inanición es un problema local a un proceso específico: mientras otros procesos avanzan con normalidad, uno en particular queda relegado sistemáticamente por la política de asignación. El sistema no está detenido —no es un deadlock— pero ese proceso individual nunca progresa.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17 · DEADLOCK VS STARVATION -->
+      <section class="slide" id="slide-17" data-index="17">
+        <p class="eyebrow">Problemas clásicos · 17</p>
+        <h2 class="slide-title">Deadlock vs. starvation</h2>
+        <p class="lead-text">Ambos dejan procesos sin avanzar, pero por mecanismos distintos y con implicaciones distintas para el resto del sistema.</p>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead><tr><th>Característica</th><th>Deadlock</th><th>Starvation</th></tr></thead>
+            <tbody>
+              <tr><td>Situación</td><td>Espera circular entre procesos que se bloquean mutuamente</td><td>Un proceso queda relegado indefinidamente por la política de asignación</td></tr>
+              <tr><td>Procesos involucrados</td><td>Un conjunto cerrado de procesos, todos bloqueados entre sí</td><td>Uno o varios procesos específicos, mientras otros sí avanzan</td></tr>
+              <tr><td>Ejecución del resto del sistema</td><td>Puede detenerse si los procesos involucrados retienen recursos clave</td><td>El sistema en general sigue funcionando con normalidad</td></tr>
+              <tr><td>Causa general</td><td>Cuatro condiciones simultáneas: exclusión mutua, retención y espera, no expropiación, espera circular</td><td>Política de asignación o planificación sin garantías de equidad</td></tr>
+              <tr><td>Resultado</td><td>Bloqueo permanente que requiere intervención para romper el ciclo</td><td>Retraso indefinido que puede resolverse ajustando la política</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="quiz" data-quiz="q17">
+          <p class="quiz-question">¿Podría una política diseñada para evitar deadlocks provocar starvation sin darse cuenta?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Sí. Una estrategia común para evitar deadlocks es dar preferencia estricta a ciertos procesos u ordenar la asignación de recursos de forma rígida. Si esa preferencia nunca se equilibra, algún proceso de baja prioridad puede quedar esperando indefinidamente: el sistema evitó el deadlock, pero introdujo starvation.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 18 · LECTORES Y ESCRITORES -->
+      <section class="slide" id="slide-18" data-index="18">
+        <p class="eyebrow">Problemas clásicos · 18</p>
+        <h2 class="slide-title">Problema de lectores y escritores</h2>
+        <div class="split split-50-50">
+          <div class="col-text">
+            <p>Varios <strong>lectores</strong> pueden acceder simultáneamente a un recurso compartido siempre que ninguno lo modifique, porque las lecturas concurrentes no interfieren entre sí. Un <strong>escritor</strong>, en cambio, necesita <strong>acceso exclusivo</strong>: mientras modifica el recurso, ningún lector ni otro escritor puede acceder a él sin riesgo de leer datos inconsistentes.</p>
+            <p>Este equilibrio genera dos riesgos de inanición según la política elegida: si se prioriza siempre a los lectores, un escritor puede esperar indefinidamente mientras llegan lectores nuevos sin parar; si se prioriza siempre a los escritores, los lectores pueden quedar relegados de forma similar.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 300 220" class="diagram" role="img" aria-label="Lectores y escritores accediendo a un recurso">
+              <rect x="10" y="20" width="90" height="30" rx="6" class="box box-neutral"/>
+              <text x="55" y="40" class="box-sub" text-anchor="middle">Lector 1</text>
+              <rect x="10" y="60" width="90" height="30" rx="6" class="box box-neutral"/>
+              <text x="55" y="80" class="box-sub" text-anchor="middle">Lector 2</text>
+              <rect x="10" y="100" width="90" height="30" rx="6" class="box box-neutral"/>
+              <text x="55" y="120" class="box-sub" text-anchor="middle">Lector 3</text>
+
+              <path d="M100 35 L190 90" class="arrow"/>
+              <path d="M100 75 L190 95" class="arrow"/>
+              <path d="M100 115 L190 100" class="arrow"/>
+
+              <rect x="190" y="70" width="100" height="60" rx="8" class="box box-outline"/>
+              <text x="240" y="95" class="box-sub" text-anchor="middle">RECURSO</text>
+              <text x="240" y="112" class="box-sub" text-anchor="middle">COMPARTIDO</text>
+
+              <rect x="90" y="165" width="120" height="34" rx="6" class="box box-accent"/>
+              <text x="150" y="187" class="box-sub box-sub-light" text-anchor="middle">Escritor — acceso exclusivo</text>
+              <path d="M210 175 L235 130" class="arrow arrow-danger"/>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q18">
+          <p class="quiz-question">¿Qué podría ocurrir si continuamente llegan lectores mientras un escritor permanece esperando acceso al recurso?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Si la política permite que los lectores entren en cualquier momento mientras haya al menos uno leyendo, el escritor puede quedar esperando indefinidamente: cada vez que el recurso queda libre de lectores, otro lector nuevo puede tomarlo antes de que el escritor obtenga acceso exclusivo. Es un caso concreto de inanición.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 19 · PLANIFICACIÓN DE PROCESOS -->
+      <section class="slide" id="slide-19" data-index="19">
+        <p class="eyebrow">Planificación · 19</p>
+        <h2 class="slide-title">Concepto de planificación de procesos</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>La <strong>planificación de procesos</strong> es la función del sistema operativo encargada de decidir, en cada instante, cuál de los procesos que están en estado Listo obtiene acceso a la CPU. Existe porque la CPU es un recurso escaso: hay más procesos compitiendo por ella que núcleos disponibles para ejecutarlos.</p>
+            <p>El planificador actúa como árbitro entre procesos en espera y el procesador, tomando decisiones que buscan equilibrar objetivos a veces contrapuestos: mantener la CPU ocupada, avanzar el trabajo de todos los procesos y responder con rapidez a quien lo necesita. Cómo se logra ese equilibrio en concreto —mediante qué reglas o algoritmos— corresponde a una unidad posterior.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 300 170" class="diagram" role="img" aria-label="Procesos listos compitiendo por la CPU">
+              <rect x="10" y="15" width="110" height="28" rx="6" class="box box-neutral"/><text x="65" y="34" class="box-sub" text-anchor="middle">Proceso Listo A</text>
+              <rect x="10" y="55" width="110" height="28" rx="6" class="box box-neutral"/><text x="65" y="74" class="box-sub" text-anchor="middle">Proceso Listo B</text>
+              <rect x="10" y="95" width="110" height="28" rx="6" class="box box-neutral"/><text x="65" y="114" class="box-sub" text-anchor="middle">Proceso Listo C</text>
+
+              <path d="M120 29 L190 75" class="arrow"/>
+              <path d="M120 69 L190 80" class="arrow"/>
+              <path d="M120 109 L190 90" class="arrow"/>
+
+              <rect x="190" y="55" width="90" height="50" rx="8" class="box box-accent"/>
+              <text x="235" y="76" class="box-sub box-sub-light" text-anchor="middle">Planificador</text>
+              <text x="235" y="93" class="box-sub box-sub-light" text-anchor="middle">→ CPU</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q19">
+          <p class="quiz-question">¿Por qué el sistema operativo necesita un planificador en lugar de dejar que cada proceso decida cuándo usar la CPU?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque los procesos no coordinan entre sí ni conocen las necesidades de los demás; si cada uno decidiera por su cuenta, algunos podrían acaparar la CPU indefinidamente mientras otros nunca avanzan. El planificador centraliza esa decisión para repartir el acceso de forma controlada y con criterios explícitos.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 20 · TIPOS GENERALES DE PLANIFICACIÓN -->
+      <section class="slide" id="slide-20" data-index="20">
+        <p class="eyebrow">Planificación · 20</p>
+        <h2 class="slide-title">Tipos generales de planificación</h2>
+        <div class="two-cards">
+          <div class="type-card">
+            <p class="type-name">Planificación preventiva (apropiativa)</p>
+            <p>El sistema operativo puede retirarle la CPU a un proceso en ejecución para asignársela a otro, incluso si el primero no ha terminado ni se ha bloqueado. La decisión de ceder la CPU no depende del proceso, sino del sistema.</p>
+            <svg viewBox="0 0 220 60" class="mini-diagram" role="img" aria-label="Planificación preventiva">
+              <rect x="10" y="15" width="70" height="30" rx="6" class="box box-accent"/><text x="45" y="34" class="box-sub box-sub-light" text-anchor="middle">A ejecuta</text>
+              <path d="M80 30 H120" class="arrow arrow-danger"/>
+              <text x="100" y="22" class="edge-label" text-anchor="middle">interrumpe</text>
+              <rect x="120" y="15" width="90" height="30" rx="6" class="box box-neutral"/><text x="165" y="34" class="box-sub" text-anchor="middle">B toma CPU</text>
+            </svg>
+          </div>
+          <div class="type-card">
+            <p class="type-name">Planificación no preventiva (no apropiativa)</p>
+            <p>Un proceso conserva la CPU hasta que él mismo la libera: al terminar, al bloquearse esperando E/S, o al cederla voluntariamente. El sistema operativo no lo interrumpe mientras está en ejecución.</p>
+            <svg viewBox="0 0 220 60" class="mini-diagram" role="img" aria-label="Planificación no preventiva">
+              <rect x="10" y="15" width="120" height="30" rx="6" class="box box-accent"/><text x="70" y="34" class="box-sub box-sub-light" text-anchor="middle">A ejecuta hasta terminar</text>
+              <path d="M130 30 H160" class="arrow"/>
+              <rect x="160" y="15" width="55" height="30" rx="6" class="box box-neutral"/><text x="187" y="34" class="box-sub" text-anchor="middle">B</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q20">
+          <p class="quiz-question">¿Qué riesgo asume un sistema con planificación no preventiva frente a uno preventivo?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Si un proceso entra en un bucle largo o se demora mucho antes de bloquearse, el sistema no tiene forma de retirarle la CPU antes de tiempo. En un sistema preventivo el planificador puede interrumpirlo, mientras que en uno no preventivo el resto de procesos listos deben esperar a que ese proceso ceda la CPU por su cuenta.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 21 · RESPUESTA DEL SISTEMA -->
+      <section class="slide" id="slide-21" data-index="21">
+        <p class="eyebrow">Planificación · 21</p>
+        <h2 class="slide-title">Respuesta del sistema</h2>
+        <div class="split split-55-45">
+          <div class="col-text">
+            <p>Para quien usa un sistema, no solo importa que una tarea eventualmente termine: importa también <strong>cuánto tarda el sistema en empezar a reaccionar</strong> a lo que se le pide. Abrir una aplicación, escribir en un editor de texto o enviar una solicitud a un servidor son situaciones donde una demora perceptible en la primera reacción se siente como lentitud, incluso si la tarea completa no tarda tanto.</p>
+            <p>Esta idea de <strong>capacidad de respuesta</strong> es uno de los objetivos que el planificador debe equilibrar frente a otros, como mantener la CPU ocupada o dar prioridad a ciertos procesos. Cómo se mide formalmente ese tiempo, y qué algoritmos concretos buscan optimizarlo, se estudiará en la unidad dedicada a algoritmos de planificación.</p>
+          </div>
+          <div class="col-visual">
+            <svg viewBox="0 0 300 130" class="diagram" role="img" aria-label="Capacidad de respuesta">
+              <rect x="10" y="20" width="60" height="34" rx="6" class="box box-accent"/><text x="40" y="41" class="box-sub box-sub-light" text-anchor="middle">Solicitud</text>
+              <path d="M70 37 H130" class="arrow"/>
+              <text x="100" y="30" class="edge-label" text-anchor="middle">¿cuánto tarda en reaccionar?</text>
+              <rect x="130" y="20" width="80" height="34" rx="6" class="box box-neutral"/><text x="170" y="41" class="box-sub" text-anchor="middle">Primera reacción</text>
+              <path d="M210 37 H270" class="arrow"/>
+              <rect x="220" y="80" width="70" height="34" rx="6" class="box box-outline"/><text x="255" y="101" class="box-sub" text-anchor="middle">Tarea completa</text>
+            </svg>
+          </div>
+        </div>
+        <div class="quiz" data-quiz="q21">
+          <p class="quiz-question">¿Por qué dos sistemas podrían tardar lo mismo en completar una tarea pero sentirse muy diferentes en capacidad de respuesta?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>Porque el tiempo total de finalización no dice nada sobre cuándo comenzó la primera reacción visible. Un sistema puede tardar lo mismo en total, pero dar una señal de que "ya está trabajando" mucho antes que otro, y esa primera señal es la que el usuario percibe como capacidad de respuesta.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 22 · RELACIONES ENTRE CONCEPTOS -->
+      <section class="slide" id="slide-22" data-index="22">
+        <p class="eyebrow">Cierre · 22</p>
+        <h2 class="slide-title">Relaciones entre los conceptos</h2>
+        <p class="lead-text">Ningún tema de esta unidad es independiente: cada concepto existe porque el anterior crea las condiciones que lo hacen necesario.</p>
+        <div class="chain-diagram" id="chainDiagram">
+          <div class="chain-node">Procesos</div>
+          <div class="chain-node">Hilos</div>
+          <div class="chain-node">Concurrencia</div>
+          <div class="chain-node">Recursos compartidos</div>
+          <div class="chain-node">Sincronización</div>
+          <div class="chain-node">Condiciones de carrera</div>
+          <div class="chain-node">Productor-consumidor</div>
+          <div class="chain-node">Deadlock / Starvation</div>
+          <div class="chain-node">Lectores y escritores</div>
+          <div class="chain-node">Planificación</div>
+        </div>
+        <p class="chain-caption">Los procesos usan hilos para avanzar en varios frentes → los hilos comparten recursos, lo que habilita concurrencia real → la concurrencia sobre recursos compartidos exige sincronización → sin sincronización aparecen condiciones de carrera → coordinarlas da lugar a problemas clásicos como productor-consumidor, deadlock, starvation y lectores-escritores → y todo esto ocurre dentro de un sistema que, además, debe decidir cómo repartir la CPU: planificación.</p>
+        <div class="quiz" data-quiz="q22">
+          <p class="quiz-question">¿Cómo relacionarías la sección crítica con el problema de lectores y escritores?</p>
+          <button class="reveal-btn">Mostrar respuesta</button>
+          <div class="reveal-content">
+            <p>El bloque de código donde un escritor modifica el recurso compartido es exactamente una sección crítica: mientras un escritor está dentro, ningún lector ni otro escritor puede entrar. La diferencia es que en lectores-escritores varios hilos —los lectores— pueden entrar juntos a una versión relajada de esa sección mientras no haya escritura en curso.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 23 · BIBLIOGRAFÍA -->
+      <section class="slide" id="slide-23" data-index="23">
+        <p class="eyebrow">Cierre · 23</p>
+        <h2 class="slide-title">Bibliografía y fuentes consultadas</h2>
+        <ul class="biblio-list">
+          <li>
+            <p class="biblio-title">Arpaci-Dusseau, R. H., &amp; Arpaci-Dusseau, A. C.</p>
+            <p class="biblio-meta"><em>Operating Systems: Three Easy Pieces.</em> Arpaci-Dusseau Books, University of Wisconsin-Madison.</p>
+            <a class="biblio-link" href="https://pages.cs.wisc.edu/~remzi/OSTEP/" target="_blank" rel="noopener">pages.cs.wisc.edu/~remzi/OSTEP</a>
+          </li>
+          <li>
+            <p class="biblio-title">Silberschatz, A., Galvin, P. B., &amp; Gagne, G.</p>
+            <p class="biblio-meta"><em>Operating System Concepts.</em> Wiley.</p>
+            <a class="biblio-link" href="https://www.os-book.com/" target="_blank" rel="noopener">os-book.com</a>
+          </li>
+          <li>
+            <p class="biblio-title">Stallings, W.</p>
+            <p class="biblio-meta"><em>Operating Systems: Internals and Design Principles.</em> Pearson.</p>
+            <a class="biblio-link" href="https://williamstallings.com/OS/" target="_blank" rel="noopener">williamstallings.com/OS</a>
+          </li>
+          <li>
+            <p class="biblio-title">Tanenbaum, A. S., &amp; Bos, H.</p>
+            <p class="biblio-meta"><em>Modern Operating Systems.</em> Pearson.</p>
+            <a class="biblio-link" href="https://www.pearson.com/en-us/subject-catalog/p/modern-operating-systems/P200000003283" target="_blank" rel="noopener">pearson.com — Modern Operating Systems</a>
+          </li>
+        </ul>
+        <p class="biblio-note">Los capítulos de referencia principal en <em>Three Easy Pieces</em> corresponden a las secciones de Virtualización de la CPU (Procesos, Process API, Ejecución directa e introducción a la planificación) y a las secciones de Concurrencia (Hilos, Locks, Variables de condición, Semáforos, Errores de concurrencia y Deadlock).</p>
+        <div class="closing-note">
+          <p>Esta unidad preparó el terreno conceptual para el estudio de algoritmos de planificación (FCFS, SJF, Round Robin, colas multinivel, entre otros), que se abordarán en la siguiente unidad junto con sus métricas formales de desempeño.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ===================== CONTROLES ===================== -->
+    <div class="slide-controls">
+      <button class="ctrl-btn" id="prevBtn" aria-label="Sección anterior">← Anterior</button>
+      <div class="dots" id="dots" role="tablist" aria-label="Ir a sección"></div>
+      <button class="ctrl-btn ctrl-btn-primary" id="nextBtn" aria-label="Siguiente sección">Siguiente →</button>
+    </div>
+  </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
